@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TÜBİTAK 2209-A — VZA &amp; ML Sağlık Harcaması Sunumu</title>
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --border: #d9dde5;
+      --ink: #0f172a;
+      --muted: #475569;
+      --purple: #483e8c;
+      --blue: #1b76d2;
+      --terra: #dc8969;
+      --green: #1f7a4c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--purple);
+      letter-spacing: 0.2px;
+    }
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 5px 11px;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.15s;
+    }
+    .pill:hover { border-color: var(--blue); color: var(--blue); }
+    .pill.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .btn {
+      border: 1px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+    .btn:hover { background: var(--ink); color: #fff; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .deck {
+      max-width: 1080px;
+      margin: 22px auto 48px;
+      padding: 0 20px;
+    }
+    .slide {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--ink);
+      padding: 32px 36px;
+      min-height: 540px;
+    }
+    .slide.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .kicker {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    h1 { font-size: 28px; margin: 0 0 12px; line-height: 1.25; }
+    h2 { font-size: 22px; margin: 0 0 14px; line-height: 1.3; }
+    .lead { font-size: 15px; color: var(--muted); max-width: 780px; margin: 0 0 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin: 16px 0; }
+    .stat-card {
+      border: 1px solid var(--ink);
+      padding: 16px;
+      background: #fff;
+    }
+    .stat-num { font-size: 28px; font-weight: 700; color: var(--purple); margin-bottom: 4px; }
+    .stat-num.blue { color: var(--blue); }
+    .stat-num.terra { color: var(--terra); }
+    .stat-label { font-size: 13px; color: var(--muted); }
+    .callout {
+      border-left: 4px solid var(--purple);
+      background: #f4f3fa;
+      padding: 12px 16px;
+      font-size: 14px;
+      margin: 16px 0;
+    }
+    .callout.terra { border-left-color: var(--terra); background: #fdf5f2; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { border-top: 2px solid var(--ink); border-bottom: 1.5px solid var(--ink); font-weight: 700; }
+    tr:last-child td { border-bottom: 2px solid var(--ink); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .toggle-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
+    .toggle {
+      border: 1px solid var(--ink);
+      background: #fff;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .toggle.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .bar-row { display: grid; grid-template-columns: 150px 1fr 64px; align-items: center; gap: 10px; margin: 7px 0; font-size: 13px; }
+    .bar-track { height: 20px; background: #eef1f6; position: relative; border: 1px solid #cbd5e1; }
+    .bar-fill { height: 100%; transition: width 0.25s ease; }
+    .filter-input {
+      border: 1px solid var(--ink);
+      padding: 6px 10px;
+      font-size: 13px;
+      width: 240px;
+      max-width: 100%;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 11px;
+      border: 1px solid var(--ink);
+      margin-right: 4px;
+    }
+    .badge.ok { background: #e8f5ee; color: var(--green); border-color: var(--green); }
+    .badge.hi { background: #fdf0ea; color: #9a3412; border-color: var(--terra); }
+    .progress-bar { height: 3px; background: var(--border); width: 100%; }
+    .progress-fill { height: 100%; background: var(--purple); transition: width 0.2s; }
+    .footer-hint { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+    svg text { font-family: Arial, Helvetica, sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width:14%"></div></div>
+  <header class="topbar">
+    <div class="brand">TÜBİTAK 2209-A · Sağlık Harcaması Projeksiyonu</div>
+    <nav class="nav-pills" id="navPills"></nav>
+    <div class="controls">
+      <button class="btn" id="prevBtn">← Önceki</button>
+      <span id="slideCounter">1 / 7</span>
+      <button class="btn" id="nextBtn">Sonraki →</button>
+    </div>
+  </header>
+
+  <main class="deck">
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide active" data-title="Giriş">
+      <div class="kicker">TÜBİTAK 2209-A Araştırma Sunumu</div>
+      <h1>Sağlık Sisteminde Teknik Verimlilik Gelecek Yıl Harcamasını Öngörür mü?</h1>
+      <p class="lead">
+        26 Avrupa OECD ülkesinde Veri Zarflama Analizi (VZA) ve Makine Öğrenmesi ile sızıntısız gelecek yıl sağlık harcaması tahmini (2015–2022).
+      </p>
+      <div class="grid-3">
+        <div class="stat-card">
+          <div class="stat-num">26 Ülke · 182 Gözlem</div>
+          <div class="stat-label">Avrupa OECD (Türkiye dahil), 0 eksik hücre, 0 yapay interpolasyon</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num blue">R² = 0.91</div>
+          <div class="stat-label">ExtraTrees tüm dönem CV (pandemi öncesi R² = 0.99)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num terra">#1 SHAP (Linear)</div>
+          <div class="stat-label">VZA, Doğrusal Regresyon RMSE'sini anlamlı düşürür (%95 GA: [-0.088, -0.002])</div>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Temel Bilimsel Mesaj:</strong> VZA teknik verimlilik skoru, doğrusal olmayan kaynak-çıktı ilişkisini özetleyerek <strong>Doğrusal Regresyon</strong> modelini istatistiksel olarak anlamlı biçimde iyileştirir; ancak ağaç tabanlı modeller (Random Forest, ExtraTrees, XGBoost) bu etkileşimi ham girdilerden zaten doğrudan öğrendiği için ek kazanç istatistiksel olarak anlamlı değildir.
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-top:24px;">
+        <strong>Araştırmacılar:</strong> Berkin Aldemir, Pelin &nbsp;|&nbsp; <strong>Depo:</strong> github.com/Berkinalde/tubitak-2209a-saglik-harcamasi
+      </p>
+    </section>
+
+    <!-- SLIDE 2: DATA & LEAKAGE -->
+    <section class="slide" data-title="Veri &amp; Sızıntı">
+      <div class="kicker">Yöntem ve Veri Bütünlüğü</div>
+      <h2>Sıfır İnterpolasyonlu Panel ve 4/4 Veri Sızıntısı Koruması</h2>
+      <div class="grid-2">
+        <div>
+          <table>
+            <thead>
+              <tr><th>Değişken</th><th>Kaynak</th><th>Birim</th><th class="num">Medyan</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Sağlık harcaması (t+1)</td><td>OECD SHA</td><td>% GSYİH</td><td class="num">9.1</td></tr>
+              <tr><td>65+ yaş nüfus</td><td>Eurostat</td><td>% Nüfus</td><td class="num">19.0</td></tr>
+              <tr><td>Kişi başı GSYİH</td><td>World Bank</td><td>Sabit PPP $</td><td class="num">49,758</td></tr>
+              <tr><td>Obezite (yıllık)</td><td>WHO GHO</td><td>% Nüfus</td><td class="num">19.8</td></tr>
+              <tr><td>Doktor yoğunluğu</td><td>OECD / WB</td><td>/ 1.000 kişi</td><td class="num">3.9</td></tr>
+              <tr><td>Hastane yatağı</td><td>OECD / WB</td><td>/ 1.000 kişi</td><td class="num">4.4</td></tr>
+              <tr><td>Yaşam beklentisi</td><td>OECD</td><td>Yıl</td><td class="num">81.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="stat-card" style="margin-bottom:12px;">
+            <div style="font-weight:700; margin-bottom:8px;">4/4 Veri Sızıntısı (Data Leakage) Denetimi</div>
+            <p style="margin:6px 0; font-size:13px;"><span class="badge ok">TEMİZ</span> Sağlık harcaması VZA girdilerinde yok.</p>
+            <p style="margin:6px 0; font-size:13px;"><span class="badge ok">TEMİZ</span> VZA her yıl kendi 26 ülkesinde çözülür (year-by-year).</p>
+            <p style="margin:6px 0; font-size:13px;"><span class="badge ok">TEMİZ</span> Rastgele K-Fold yerine zaman sıralı Expanding-Window CV.</p>
+            <p style="margin:6px 0; font-size:13px;"><span class="badge ok">TEMİZ</span> StandardScaler yalnızca eğitim katmanında fit edilir.</p>
+          </div>
+          <div class="callout terra">
+            <strong>Neden Birleşik Krallık yok?</strong> OECD yatak verisi 0/8 yıl, Eurostat 65+ yaş 2020 sonrası boş. Obezitede ise seyrek OECD verisi yerine WHO yıllık serisi seçilerek yapay interpolasyondan kaçınıldı.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: INTERACTIVE DEA EXPLORER -->
+    <section class="slide" data-title="VZA Keşfi">
+      <div class="kicker">3. Aşama · Girdi Yönelimli BCC (VRS)</div>
+      <h2>Ülke Bazlı Teknik Verimlilik Keşfi (2015–2021)</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <input id="countrySearch" class="filter-input" type="text" placeholder="Ülke ara (ör. Türkiye, Germany)..." />
+        <div class="toggle-bar" style="margin:0;">
+          <button class="toggle active" data-sort="desc">En Yüksekten Düşüğe</button>
+          <button class="toggle" data-sort="asc">En Düşükten Yükseğe</button>
+        </div>
+      </div>
+      <div id="deaChart" style="max-height:330px; overflow-y:auto; padding-right:6px;"></div>
+      <div class="callout terra" style="margin-top:12px;">
+        <strong>Jüri Notu (Türkiye = 1.00):</strong> VZA klinik kaliteyi değil, <strong>kaynak başına çıktıyı</strong> ölçer. Türkiye en düşük doktor yoğunluğuyla (1.8–2.1 / 1.000) ~78 yıl yaşam beklentisine ulaştığı için sınırda 1.00 alır; Almanya (0.60) ve Avusturya (0.53) yüksek yatak ve hekim kapasiteleri nedeniyle daha düşük teknik verimlilik skoru alır.
+      </div>
+    </section>
+
+    <!-- SLIDE 4: INTERACTIVE MODEL COMPARISON -->
+    <section class="slide" data-title="ML Karşılaştırma">
+      <div class="kicker">5. &amp; 6. Aşama · Expanding-Window CV (n = 130)</div>
+      <h2>VZA Tahmini İyileştiriyor mu? &amp; Pandemi Şoku Etkisi</h2>
+      <div class="toggle-bar" id="periodToggles">
+        <button class="toggle active" data-period="all">Tüm Dönem (2018–2022, n = 130)</button>
+        <button class="toggle" data-period="pre">COVID Öncesi (2018–2019, n = 52)</button>
+        <button class="toggle" data-period="covid">COVID Dönemi (2020–2022, n = 78)</button>
+      </div>
+      <div class="toggle-bar" id="metricToggles" style="margin-top:-6px;">
+        <button class="toggle active" data-metric="rmse">Metrik: RMSE (düşük = iyi)</button>
+        <button class="toggle" data-metric="r2">Metrik: R² (yüksek = iyi)</button>
+      </div>
+      <div id="modelChart"></div>
+      <div id="modelInsight" class="callout" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- SLIDE 5: INTERACTIVE SHAP -->
+    <section class="slide" data-title="SHAP Sinyali">
+      <div class="kicker">Açıklanabilir Yapay Zeka (2022 Test Seti)</div>
+      <h2>Sinyal Nerede? LinearSHAP vs XGBoost TreeSHAP</h2>
+      <p class="lead" style="margin-bottom:12px;">
+        İki model ailesinin aynı veride hangi değişkene güvendiğini karşılaştırın (terakota = VZA verimlilik skoru).
+      </p>
+      <div class="grid-2">
+        <div class="stat-card">
+          <div style="font-weight:700; margin-bottom:10px;">(a) Doğrusal Regresyon — LinearSHAP</div>
+          <div id="shapLinear"></div>
+        </div>
+        <div class="stat-card">
+          <div style="font-weight:700; margin-bottom:10px;">(b) XGBoost — TreeSHAP</div>
+          <div id="shapXgb"></div>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Neden bu kadar zıt?</strong> VZA, doktor–yatak–yaşam beklentisi arasındaki doğrusal olmayan verimlilik ilişkisini tek değişkende özetler. Doğrusal model bunu tek başına göremez (VZA #1 = 0.72); ağaç modelleri ise bu etkileşimi ham girdilerden doğrudan öğrenip odağını obezite (0.57) ve 65+ yaşa (0.57) verir.
+      </div>
+    </section>
+
+    <!-- SLIDE 6: FAILURE CASES 2022 -->
+    <section class="slide" data-title="Hata Vakaları">
+      <div class="kicker">Güvenilirlik &amp; Şeffaf Hata Analizi</div>
+      <h2>2022 Test Yılı: Modeller Nerede Yanıldı?</h2>
+      <div class="grid-2">
+        <div>
+          <svg id="scatterSvg" viewBox="0 0 420 330" style="width:100%; height:auto; border:1px solid var(--ink); background:#fff;"></svg>
+        </div>
+        <div>
+          <div style="font-weight:700; margin-bottom:8px;">En Yüksek Hatalı 5 Ülke (RF + VZA, 2022)</div>
+          <table>
+            <thead>
+              <tr><th>Ülke</th><th class="num">2021</th><th class="num">Gerçek 2022</th><th class="num">Tahmin</th><th class="num">Hata</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Norveç</strong></td><td class="num">9.8%</td><td class="num">7.9%</td><td class="num">9.8%</td><td class="num"><span class="badge hi">+1.90</span></td></tr>
+              <tr><td><strong>Türkiye</strong></td><td class="num">4.6%</td><td class="num">3.7%</td><td class="num">5.4%</td><td class="num"><span class="badge hi">+1.72</span></td></tr>
+              <tr><td>Estonya</td><td class="num">7.5%</td><td class="num">6.9%</td><td class="num">8.6%</td><td class="num">+1.62</td></tr>
+              <tr><td>İtalya</td><td class="num">9.3%</td><td class="num">8.9%</td><td class="num">10.3%</td><td class="num">+1.40</td></tr>
+              <tr><td>İrlanda</td><td class="num">6.4%</td><td class="num">6.0%</td><td class="num">7.3%</td><td class="num">+1.28</td></tr>
+            </tbody>
+          </table>
+          <div class="callout terra" style="margin-top:12px;">
+            <strong>Ortak Neden:</strong> 2022'de hem Türkiye'de (4.6% → 3.7%) hem Norveç'te (enerji fiyatlarıyla GSYİH paydası büyüyünce 9.8% → 7.9%) ani makroekonomik payda şokları yaşandı. Pandemi dönemini gören eğitim seti bu normalleşme düşüşünü kısmen yukarıda tahmin etti.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: CONCLUSIONS -->
+    <section class="slide" data-title="Sonuç">
+      <div class="kicker">Sonuç ve Politika Önerileri</div>
+      <h2>Araştırmadan Çıkan 4 Ana Çıkarım</h2>
+      <div class="grid-2">
+        <div class="stat-card">
+          <div style="font-weight:700; color:var(--purple); margin-bottom:6px;">1. Yüksek Yapısal Öngörü Gücü</div>
+          <p style="margin:0; font-size:13.5px;">Demografi, ekonomi ve sağlık kapasitesi göstergeleri gelecek yıl sağlık harcaması varyansının <strong>%86–91'ini</strong> (COVID öncesi %95–99) açıklamaktadır.</p>
+        </div>
+        <div class="stat-card">
+          <div style="font-weight:700; color:var(--blue); margin-bottom:6px;">2. VZA'nın Modele Bağlı Katkısı</div>
+          <p style="margin:0; font-size:13.5px;">VZA, yorumlanabilir <strong>Doğrusal Regresyon</strong> için güçlü bir özellik mühendisliği aracıdır (anlamlı RMSE düşüşü); ağaç modellerinde ek katkısı istatistiksel olarak anlamlı değildir.</p>
+        </div>
+        <div class="stat-card">
+          <div style="font-weight:700; color:var(--terra); margin-bottom:6px;">3. Türkiye İçin Orta Vadeli Baskı</div>
+          <p style="margin:0; font-size:13.5px;">Türkiye düşük harcama payı (%3.7–4.6) ve yüksek teknik verimlilik (1.00) gösterse de yüksek obezite (%29.5) ve hızla artan 65+ yaş oranı (%8.0 → %9.5) orta vadede bütçe baskısı yaratmaktadır.</p>
+        </div>
+        <div class="stat-card">
+          <div style="font-weight:700; color:var(--ink); margin-bottom:6px;">4. Gelecek Çalışma Yönü</div>
+          <p style="margin:0; font-size:13.5px;">Gecikmeli harcama + makroekonomik payda şoklarını birleştiren hibrit modeller ve 2023+ pandemi sonrası verilerle uzun dönem kararlılık testi planlanmalıdır.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="footer-hint">Klavye kısayolu: ← ve → ok tuşlarıyla slaytlar arasında geçebilirsiniz.</div>
+
+  <script>
+    const DEA_DATA = [
+      ["Türkiye", 1.000], ["Sweden", 1.000], ["Finland", 1.000], ["Switzerland", 0.986],
+      ["Ireland", 0.980], ["Spain", 0.968], ["Iceland", 0.959], ["France", 0.959],
+      ["Italy", 0.910], ["Denmark", 0.903], ["Luxembourg", 0.896], ["Netherlands", 0.877],
+      ["Belgium", 0.871], ["Norway", 0.852], ["Slovenia", 0.838], ["Portugal", 0.696],
+      ["Poland", 0.683], ["Estonia", 0.612], ["Germany", 0.600], ["Greece", 0.579],
+      ["Latvia", 0.574], ["Hungary", 0.570], ["Slovak Republic", 0.530], ["Austria", 0.530],
+      ["Czechia", 0.504], ["Lithuania", 0.445]
+    ];
+
+    const MODEL_DATA = {
+      all: {
+        naive: { rmse: 0.577, r2: 0.926 },
+        insight: "<strong>Tüm Dönem (n = 130):</strong> ExtraTrees (RMSE = 0.64, R² = 0.91) en başarılı modeldir. Doğrusal Regresyon'da VZA RMSE'yi 1.17'den 1.12'ye anlamlı biçimde düşürür (%95 GA: [-0.088, -0.002]).",
+        rows: [
+          { name: "ExtraTrees", no: { rmse: 0.643, r2: 0.908 }, yes: { rmse: 0.644, r2: 0.908 } },
+          { name: "Random Forest", no: { rmse: 0.758, r2: 0.872 }, yes: { rmse: 0.762, r2: 0.870 } },
+          { name: "SVR (RBF)", no: { rmse: 0.776, r2: 0.866 }, yes: { rmse: 0.782, r2: 0.864 } },
+          { name: "XGBoost", no: { rmse: 0.803, r2: 0.856 }, yes: { rmse: 0.796, r2: 0.858 } },
+          { name: "Doğrusal Regresyon", no: { rmse: 1.169, r2: 0.695 }, yes: { rmse: 1.124, r2: 0.718 } }
+        ]
+      },
+      pre: {
+        naive: { rmse: 0.186, r2: 0.991 },
+        insight: "<strong>COVID Öncesi (2018–2019, n = 52):</strong> Normal yıllarda yapısal göstergelerle ExtraTrees R² = 0.990 (RMSE = 0.21) ve SVR-RBF R² = 0.985 ile neredeyse Naive Persistence (0.19) düzeyine ulaşır.",
+        rows: [
+          { name: "ExtraTrees", no: { rmse: 0.205, r2: 0.990 }, yes: { rmse: 0.218, r2: 0.988 } },
+          { name: "SVR (RBF)", no: { rmse: 0.248, r2: 0.985 }, yes: { rmse: 0.268, r2: 0.982 } },
+          { name: "XGBoost", no: { rmse: 0.407, r2: 0.959 }, yes: { rmse: 0.412, r2: 0.958 } },
+          { name: "Random Forest", no: { rmse: 0.431, r2: 0.954 }, yes: { rmse: 0.445, r2: 0.951 } },
+          { name: "Doğrusal Regresyon", no: { rmse: 0.999, r2: 0.751 }, yes: { rmse: 0.973, r2: 0.765 } }
+        ]
+      },
+      covid: {
+        naive: { rmse: 0.729, r2: 0.885 },
+        insight: "<strong>COVID Dönemi (2020–2022, n = 78):</strong> Pandemi şoku tüm modellerde hatayı ~2.5 kat büyütür. VZA, Doğrusal Regresyon'da özellikle şok döneminde R²'yi +3.0 puan (0.65 → 0.68) iyileştirir.",
+        rows: [
+          { name: "ExtraTrees", no: { rmse: 0.816, r2: 0.856 }, yes: { rmse: 0.815, r2: 0.856 } },
+          { name: "Random Forest", no: { rmse: 0.913, r2: 0.819 }, yes: { rmse: 0.915, r2: 0.819 } },
+          { name: "SVR (RBF)", no: { rmse: 0.983, r2: 0.790 }, yes: { rmse: 0.989, r2: 0.788 } },
+          { name: "XGBoost", no: { rmse: 0.982, r2: 0.791 }, yes: { rmse: 0.972, r2: 0.795 } },
+          { name: "Doğrusal Regresyon", no: { rmse: 1.270, r2: 0.650 }, yes: { rmse: 1.215, r2: 0.680 } }
+        ]
+      }
+    };
+
+    const SHAP_LINEAR = [
+      ["VZA verimlilik skoru", 0.723, true],
+      ["Hastane yatağı (/1000)", 0.699, false],
+      ["Yaşam beklentisi (yıl)", 0.651, false],
+      ["Obezite oranı (%)", 0.606, false],
+      ["Doktor (/1000 kişi)", 0.527, false],
+      ["65+ yaş nüfus (%)", 0.433, false],
+      ["Kişi başı GSYİH (PPP)", 0.316, false]
+    ];
+
+    const SHAP_XGB = [
+      ["Obezite oranı (%)", 0.569, false],
+      ["65+ yaş nüfus (%)", 0.567, false],
+      ["Yaşam beklentisi (yıl)", 0.518, false],
+      ["Kişi başı GSYİH (PPP)", 0.446, false],
+      ["Doktor (/1000 kişi)", 0.304, false],
+      ["Hastane yatağı (/1000)", 0.212, false],
+      ["VZA verimlilik skoru", 0.045, true]
+    ];
+
+    const SCATTER_2022 = [
+      ["AUT", 11.2, 11.4], ["BEL", 10.7, 10.9], ["CZE", 8.5, 8.6], ["DNK", 9.5, 10.4],
+      ["EST", 6.9, 8.6], ["FIN", 9.7, 9.7], ["FRA", 11.8, 11.7], ["DEU", 12.4, 12.1],
+      ["GRC", 8.4, 8.4], ["HUN", 6.6, 7.1], ["ISL", 9.1, 9.0], ["IRL", 6.0, 7.3],
+      ["ITA", 8.9, 10.3], ["LVA", 8.1, 7.5], ["LTU", 7.2, 7.2], ["LUX", 5.6, 6.2],
+      ["NLD", 10.0, 10.3], ["NOR", 7.9, 9.8], ["POL", 6.5, 6.8], ["PRT", 10.5, 9.8],
+      ["SVK", 7.7, 7.5], ["SVN", 9.6, 9.3], ["ESP", 9.7, 10.1], ["SWE", 10.9, 11.1],
+      ["CHE", 11.6, 11.8], ["TUR", 3.7, 5.4]
+    ];
+
+    // Slide navigation
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const navPills = document.getElementById("navPills");
+    let current = 0;
+
+    slides.forEach((s, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "pill" + (idx === 0 ? " active" : "");
+      btn.textContent = `${idx + 1}. ${s.dataset.title}`;
+      btn.onclick = () => goTo(idx);
+      navPills.appendChild(btn);
+    });
+
+    function goTo(idx) {
+      current = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      Array.from(navPills.children).forEach((b, i) => b.classList.toggle("active", i === current));
+      document.getElementById("slideCounter").textContent = `${current + 1} / ${slides.length}`;
+      document.getElementById("prevBtn").disabled = current === 0;
+      document.getElementById("nextBtn").disabled = current === slides.length - 1;
+      document.getElementById("progressFill").style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+
+    document.getElementById("prevBtn").onclick = () => goTo(current - 1);
+    document.getElementById("nextBtn").onclick = () => goTo(current + 1);
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") return;
+      if (e.key === "ArrowRight") goTo(current + 1);
+      if (e.key === "ArrowLeft") goTo(current - 1);
+    });
+
+    // Slide 3: DEA chart
+    let deaSort = "desc";
+    function renderDea() {
+      const q = document.getElementById("countrySearch").value.trim().toLowerCase();
+      let list = DEA_DATA.filter(([c]) => c.toLowerCase().includes(q));
+      list.sort((a, b) => deaSort === "desc" ? b[1] - a[1] : a[1] - b[1]);
+      const el = document.getElementById("deaChart");
+      el.innerHTML = list.map(([c, v]) => {
+        const color = c === "Türkiye" ? "var(--terra)" : "var(--blue)";
+        const weight = c === "Türkiye" ? "700" : "400";
+        return `<div class="bar-row">
+          <div style="font-weight:${weight}">${c}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(v * 100).toFixed(1)}%; background:${color};"></div></div>
+          <div class="num" style="font-weight:${weight}">${v.toFixed(3)}</div>
+        </div>`;
+      }).join("");
+    }
+    document.getElementById("countrySearch").oninput = renderDea;
+    document.querySelectorAll("[data-sort]").forEach(btn => {
+      btn.onclick = () => {
+        deaSort = btn.dataset.sort;
+        document.querySelectorAll("[data-sort]").forEach(b => b.classList.toggle("active", b === btn));
+        renderDea();
+      };
+    });
+
+    // Slide 4: Model comparison
+    let activePeriod = "all";
+    let activeMetric = "rmse";
+    function renderModels() {
+      const d = MODEL_DATA[activePeriod];
+      const maxVal = activeMetric === "rmse" ? 1.35 : 1.0;
+      const el = document.getElementById("modelChart");
+      const naiveVal = d.naive[activeMetric];
+      let html = `<div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+        <span style="display:inline-block;width:12px;height:12px;background:var(--blue);vertical-align:middle;margin-right:4px;"></span>VZA yok &nbsp;&nbsp;
+        <span style="display:inline-block;width:12px;height:12px;background:var(--purple);vertical-align:middle;margin-right:4px;"></span>VZA var &nbsp;&nbsp;
+        <span style="display:inline-block;width:12px;height:12px;background:var(--terra);vertical-align:middle;margin-right:4px;"></span>Naive Persistence (${naiveVal.toFixed(3)})
+      </div>`;
+      html += d.rows.map(r => {
+        const vNo = r.no[activeMetric];
+        const vYes = r.yes[activeMetric];
+        return `<div style="margin:10px 0;">
+          <div style="font-size:13px; font-weight:700; margin-bottom:3px;">${r.name}</div>
+          <div class="bar-row" style="margin:2px 0;">
+            <div style="font-size:12px; color:var(--muted);">VZA yok</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(vNo / maxVal * 100).toFixed(1)}%; background:var(--blue);"></div></div>
+            <div class="num">${vNo.toFixed(3)}</div>
+          </div>
+          <div class="bar-row" style="margin:2px 0;">
+            <div style="font-size:12px; color:var(--muted);">VZA var</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(vYes / maxVal * 100).toFixed(1)}%; background:var(--purple);"></div></div>
+            <div class="num">${vYes.toFixed(3)}</div>
+          </div>
+        </div>`;
+      }).join("");
+      el.innerHTML = html;
+      document.getElementById("modelInsight").innerHTML = d.insight;
+    }
+    document.querySelectorAll("[data-period]").forEach(btn => {
+      btn.onclick = () => {
+        activePeriod = btn.dataset.period;
+        document.querySelectorAll("[data-period]").forEach(b => b.classList.toggle("active", b === btn));
+        renderModels();
+      };
+    });
+    document.querySelectorAll("[data-metric]").forEach(btn => {
+      btn.onclick = () => {
+        activeMetric = btn.dataset.metric;
+        document.querySelectorAll("[data-metric]").forEach(b => b.classList.toggle("active", b === btn));
+        renderModels();
+      };
+    });
+
+    // Slide 5: SHAP
+    function renderShap(elId, rows, defaultColor, maxV) {
+      document.getElementById(elId).innerHTML = rows.map(([lbl, v, isDea]) => {
+        const col = isDea ? "var(--terra)" : defaultColor;
+        return `<div class="bar-row" style="grid-template-columns:145px 1fr 48px;">
+          <div style="font-weight:${isDea ? 700 : 400}">${lbl}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(v / maxV * 100).toFixed(1)}%; background:${col};"></div></div>
+          <div class="num">${v.toFixed(2)}</div>
+        </div>`;
+      }).join("");
+    }
+
+    // Slide 6: SVG scatter
+    function renderScatter() {
+      const svg = document.getElementById("scatterSvg");
+      const padL = 48, padR = 16, padT = 18, padB = 42, W = 420, H = 330;
+      const sx = v => padL + ((v - 3) / 10) * (W - padL - padR);
+      const sy = v => H - padB - ((v - 3) / 10) * (H - padT - padB);
+      let out = "";
+      [4, 6, 8, 10, 12].forEach(t => {
+        out += `<line x1="${sx(t)}" y1="${padT}" x2="${sx(t)}" y2="${H-padB}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+        out += `<line x1="${padL}" y1="${sy(t)}" x2="${W-padR}" y2="${sy(t)}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+        out += `<text x="${sx(t)}" y="${H-padB+16}" text-anchor="middle" font-size="11" fill="#000">${t}</text>`;
+        out += `<text x="${padL-8}" y="${sy(t)+4}" text-anchor="end" font-size="11" fill="#000">${t}</text>`;
+      });
+      out += `<line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#000"/>`;
+      out += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#000"/>`;
+      out += `<line x1="${sx(3)}" y1="${sy(3)}" x2="${sx(13)}" y2="${sy(13)}" stroke="#000" stroke-dasharray="4,4"/>`;
+      out += `<text x="${(padL+W-padR)/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="#000">Gerçekleşen 2022 (% GSYİH)</text>`;
+      out += `<text x="14" y="${(padT+H-padB)/2}" text-anchor="middle" font-size="12" fill="#000" transform="rotate(-90 14 ${(padT+H-padB)/2})">Tahmin RF + VZA (% GSYİH)</text>`;
+      SCATTER_2022.forEach(([iso, act, pred]) => {
+        const hi = iso === "TUR" || iso === "NOR";
+        out += `<circle cx="${sx(act)}" cy="${sy(pred)}" r="${hi ? 5.5 : 4}" fill="${hi ? '#dc8969' : '#1b76d2'}" stroke="#000" stroke-width="0.8"><title>${iso}: Gerçek ${act}%, Tahmin ${pred}%</title></circle>`;
+        if (hi || iso === "DEU") {
+          out += `<text x="${sx(act)+7}" y="${sy(pred)+4}" font-size="11" font-weight="${hi ? '700' : '400'}" fill="${hi ? '#9a3412' : '#000'}">${iso}</text>`;
+        }
+      });
+      svg.innerHTML = out;
+    }
+
+    renderDea();
+    renderModels();
+    renderShap("shapLinear", SHAP_LINEAR, "var(--purple)", 0.8);
+    renderShap("shapXgb", SHAP_XGB, "var(--blue)", 0.65);
+    renderScatter();
+    goTo(0);
+  </script>
+</body>
+</html>
