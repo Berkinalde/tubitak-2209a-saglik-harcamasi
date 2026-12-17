@@ -1,0 +1,7 @@
+model,feature_set,n_oof,cv_mae,cv_rmse,cv_r2
+LinearRegression,VZA_yok,130,0.9378,1.1692,0.6948
+LinearRegression,VZA_var,130,0.9013,1.1243,0.7178
+RandomForest,VZA_yok,130,0.5629,0.7578,0.8718
+RandomForest,VZA_var,130,0.5665,0.7622,0.8703
+XGBoost,VZA_yok,130,0.6088,0.8033,0.8559
+XGBoost,VZA_var,130,0.6001,0.7963,0.8584
